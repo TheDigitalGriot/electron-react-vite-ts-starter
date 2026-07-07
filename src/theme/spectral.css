@@ -1,0 +1,31 @@
+:root {
+  /* Spectral Color System */
+  --prism-blue: #4A9EFF;
+  --prism-blue-dim: #4A9EFF33;
+  --prism-teal: #2DD4BF;
+  --prism-teal-dim: #2DD4BF33;
+  --prism-green: #4ADE80;
+  --prism-green-dim: #4ADE8033;
+  --prism-amber: #FBB040;
+  --prism-amber-dim: #FBB04033;
+  --prism-amber-border: rgba(251, 176, 64, 0.13);
+  --prism-red: #EF4444;
+  --prism-red-dim: #EF444433;
+
+  /* Surfaces */
+  --prism-navy: #0F172A;
+  --prism-navy-light: #1E293B;
+  --prism-navy-mid: #162032;
+  --prism-surface: #1A2744;
+  --prism-surface-hover: #223352;
+  --prism-border: #2A3F5F;
+  --prism-border-light: #334B6E;
+
+  /* Text */
+  --prism-text: #E2E8F0;
+  --prism-text-dim: #94A3B8;
+  --prism-text-muted: #64748B;
+
+  /* Gradient */
+  --prism-gradient: linear-gradient(90deg, #4A9EFF, #2DD4BF, #4ADE80, #FBB040);
+}

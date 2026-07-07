@@ -1,6 +1,8 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
+import { loadWorkspace } from './services/EvalDataService';
+import { loadWindowState, saveWindowState } from './window-state';
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -8,16 +10,27 @@ if (started) {
 }
 
 const createWindow = () => {
-  // Create the browser window.
+  const saved = loadWindowState();
+
   const mainWindow = new BrowserWindow({
-    width: 800,
-    height: 600,
+    width: saved.width,
+    height: saved.height,
+    x: saved.x,
+    y: saved.y,
+    minWidth: 1024,
+    minHeight: 680,
+    title: 'Prism Admin — Eval Dashboard',
+    backgroundColor: '#0F172A',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
     },
   });
 
-  // and load the index.html of the app.
+  // Save window state on close
+  mainWindow.on('close', () => {
+    saveWindowState(mainWindow);
+  });
+
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   } else {
@@ -26,18 +39,41 @@ const createWindow = () => {
     );
   }
 
-  // Open the DevTools.
   mainWindow.webContents.openDevTools();
 };
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
+// ─── IPC Handlers ──────────────────────────────────────────
+
+let cachedWorkspace: ReturnType<typeof loadWorkspace> | null = null;
+
+ipcMain.handle('eval:selectDirectory', async () => {
+  const result = await dialog.showOpenDialog({
+    properties: ['openDirectory'],
+    title: 'Select Skill-Creator Workspace',
+  });
+  if (result.canceled || result.filePaths.length === 0) return null;
+  return result.filePaths[0];
+});
+
+ipcMain.handle('eval:loadWorkspace', (_event, dirPath: string) => {
+  cachedWorkspace = loadWorkspace(dirPath);
+  return {
+    evals: cachedWorkspace.evals,
+    benchmark: cachedWorkspace.benchmark,
+    history: cachedWorkspace.history?.iterations ?? cachedWorkspace.benchmark?.history ?? [],
+    traces: cachedWorkspace.traces,
+  };
+});
+
+ipcMain.handle('eval:getEvals', () => cachedWorkspace?.evals ?? []);
+ipcMain.handle('eval:getBenchmark', () => cachedWorkspace?.benchmark ?? null);
+ipcMain.handle('eval:getHistory', () => cachedWorkspace?.history ?? null);
+ipcMain.handle('eval:getTraces', () => cachedWorkspace?.traces ?? []);
+
+// ─── App Lifecycle ─────────────────────────────────────────
+
 app.on('ready', createWindow);
 
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
@@ -45,12 +81,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('activate', () => {
-  // On OS X it's common to re-create a window in the app when the
-  // dock icon is clicked and there are no other windows open.
   if (BrowserWindow.getAllWindows().length === 0) {
     createWindow();
   }
 });
-
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and import them here.

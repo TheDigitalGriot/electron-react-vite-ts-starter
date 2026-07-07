@@ -1,8 +1,60 @@
+@import 'tailwindcss';
+@import './theme/spectral.css';
+@import './theme/fonts.css';
+
+@theme {
+  --color-navy: var(--prism-navy);
+  --color-navy-light: var(--prism-navy-light);
+  --color-navy-mid: var(--prism-navy-mid);
+  --color-surface: var(--prism-surface);
+  --color-surface-hover: var(--prism-surface-hover);
+  --color-prism-border: var(--prism-border);
+  --color-border-light: var(--prism-border-light);
+  --color-prism-text: var(--prism-text);
+  --color-text-dim: var(--prism-text-dim);
+  --color-text-muted: var(--prism-text-muted);
+  --color-spectral-blue: var(--prism-blue);
+  --color-spectral-teal: var(--prism-teal);
+  --color-spectral-green: var(--prism-green);
+  --color-spectral-amber: var(--prism-amber);
+  --color-spectral-red: var(--prism-red);
+  --font-sans: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
 body {
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
-    sans-serif;
-  margin: auto;
-  max-width: 38rem;
-  padding: 2rem;
+  font-family: var(--font-sans);
+  background: var(--prism-navy);
+  color: var(--prism-text);
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--prism-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--prism-border-light);
 }
